@@ -17,3 +17,6 @@ Thumbs.db
 # Host-side test artifacts
 *.avi
 
+# compote component upload archives
+dist/
+
