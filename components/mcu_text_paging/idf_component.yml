@@ -1,0 +1,6 @@
+version: "0.1.0"
+description: "UTF-8 text paging helpers for Chinese chat bubbles, subtitles, and long-text readers"
+url: "https://github.com/xkk6663/esp32-component-assets"
+license: "MIT"
+dependencies:
+  idf: ">=4.4"

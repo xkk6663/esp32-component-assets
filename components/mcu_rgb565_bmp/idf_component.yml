@@ -1,0 +1,6 @@
+version: "0.1.0"
+description: "RGB565 framebuffer to 24-bit BMP encoder in pure C"
+url: "https://github.com/xkk6663/esp32-component-assets"
+license: "MIT"
+dependencies:
+  idf: ">=4.4"

@@ -1,0 +1,6 @@
+version: "0.1.0"
+description: "AVI(MJPG) muxer/demuxer in pure C99: stream JPEG frames to an AVI file and read them back"
+url: "https://github.com/xkk6663/esp32-component-assets"
+license: "MIT"
+dependencies:
+  idf: ">=4.4"

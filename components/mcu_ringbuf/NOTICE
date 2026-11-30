@@ -1,0 +1,8 @@
+mcu_ringbuf
+
+This component is derived from RT-Thread ringbuff.
+The original RT-Thread source is licensed under the Apache License, Version 2.0.
+Original copyright and attribution remain with the RT-Thread authors.
+
+Modifications and ESP-IDF packaging:
+Copyright (c) 2026 xkk6663

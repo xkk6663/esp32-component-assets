@@ -1,0 +1,6 @@
+version: "0.1.0"
+description: "Absolute-UTC synchronized breathing LED core: identical brightness on multiple devices at the same wall-clock time"
+url: "https://github.com/xkk6663/esp32-component-assets"
+license: "MIT"
+dependencies:
+  idf: ">=4.4"

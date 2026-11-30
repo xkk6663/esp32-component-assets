@@ -1,0 +1,6 @@
+version: "0.1.0"
+description: "Reusable dual-slot OTA engine for ESP-IDF: HTTP streaming, SHA-256 verify, slot switch, rollback-safe mark_valid"
+url: "https://github.com/xkk6663/esp32-component-assets"
+license: "MIT"
+dependencies:
+  idf: ">=5.0"
