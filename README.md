@@ -15,6 +15,21 @@
 | [`mcu_text_paging`](components/mcu_text_paging) | UTF-8 中文/长文本分页，header-only | 0.1.0 | MIT |
 | [`mcu_ringbuf`](components/mcu_ringbuf) | 单生产/单消费字节环形缓冲 | 0.1.0 | Apache-2.0 |
 
+## 已发布到 ESP Component Registry
+
+命名空间：`xkk6663`
+
+| 组件 | Registry 版本 |
+|---|---|
+| `ota_engine` | [0.1.0](https://components.espressif.com/components/xkk6663/ota_engine/versions/0.1.0) |
+| `agent_debug` | [0.2.0](https://components.espressif.com/components/xkk6663/agent_debug/versions/0.2.0) |
+| `mcu_avi_mjpeg` | [0.1.0](https://components.espressif.com/components/xkk6663/mcu_avi_mjpeg/versions/0.1.0) |
+| `mcu_breath_sync` | [0.1.0](https://components.espressif.com/components/xkk6663/mcu_breath_sync/versions/0.1.0) |
+| `mcu_rgb565_bmp` | [0.1.0](https://components.espressif.com/components/xkk6663/mcu_rgb565_bmp/versions/0.1.0) |
+| `mcu_static_pool` | [0.1.0](https://components.espressif.com/components/xkk6663/mcu_static_pool/versions/0.1.0) |
+| `mcu_text_paging` | [0.1.0](https://components.espressif.com/components/xkk6663/mcu_text_paging/versions/0.1.0) |
+| `mcu_ringbuf` | [0.1.0](https://components.espressif.com/components/xkk6663/mcu_ringbuf/versions/0.1.0) |
+
 ## 独立性与解耦
 
 - 8 个组件之间没有 `REQUIRES` 或 `idf_component.yml` 依赖，也没有跨组件 `#include`。
@@ -24,7 +39,7 @@
 
 ## 使用方式
 
-### 方式一：从 Git 仓库按组件路径拉取（仓库尚未发布 registry 时）
+### 方式一：从 Git 仓库按组件路径拉取
 
 ```yaml
 # 以 ota_engine 为例
@@ -46,12 +61,17 @@ dependencies:
     path: components/agent_debug
 ```
 
-### 方式二：发布到 ESP Component Registry 后
+### 方式二：从 ESP Component Registry 安装
 
 ```powershell
 idf.py add-dependency "xkk6663/ota_engine^0.1.0"
 idf.py add-dependency "xkk6663/agent_debug^0.2.0"
+idf.py add-dependency "xkk6663/mcu_avi_mjpeg^0.1.0"
 idf.py add-dependency "xkk6663/mcu_breath_sync^0.1.0"
+idf.py add-dependency "xkk6663/mcu_rgb565_bmp^0.1.0"
+idf.py add-dependency "xkk6663/mcu_static_pool^0.1.0"
+idf.py add-dependency "xkk6663/mcu_text_paging^0.1.0"
+idf.py add-dependency "xkk6663/mcu_ringbuf^0.1.0"
 ```
 
 ## 目录约定
