@@ -15,5 +15,4 @@ idf_component_register(
     PRIV_INCLUDE_DIRS "src"
     REQUIRES esp_http_server esp_http_client app_update mbedtls esp_timer
              esp_partition esp_app_format lvgl__lvgl espressif__esp_new_jpeg
-             ota_engine
 )

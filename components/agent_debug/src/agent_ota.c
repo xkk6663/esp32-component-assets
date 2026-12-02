@@ -1,9 +1,9 @@
 /*
  * agent_ota.c — agent_debug 的 OTA HTTP 适配层
  *
- * 真正的双槽升级、SHA 校验、切槽逻辑在 components/ota_engine。
- * 本文件只做：参数校验 + JSON 状态 + agent 事件，方便别的项目直接复用
- * ota_engine 而不带这套 HTTP/JSON 外壳。
+ * 本文件只做：参数校验 + JSON 状态 + agent 事件。具体升级实现由应用通过
+ * agent_debug_ota_backend_t 注入；agent_debug 不依赖 ota_engine 或任何其他
+ * xkk6663 命名空间组件。
  */
 #include "agent_internal.h"
 
@@ -11,9 +11,14 @@
 #include <string.h>
 
 #include "esp_app_desc.h"
+#include "esp_log.h"
 #include "esp_ota_ops.h"
 #include "esp_partition.h"
-#include "ota_engine.h"
+
+static const agent_debug_ota_backend_t *ota_backend(void)
+{
+    return g_ag.port.ota;
+}
 
 static const esp_partition_t *slot0(void)
 {
@@ -84,8 +89,12 @@ esp_err_t ag_ota_status_req(httpd_req_t *req)
 
     const esp_partition_t *run = esp_ota_get_running_partition();
     const esp_partition_t *next = esp_ota_get_next_update_partition(NULL);
-    ota_engine_status_t st;
-    ota_engine_get_status(&st);
+    const agent_debug_ota_backend_t *be = ota_backend();
+    if (!be || !be->status) {
+        return ag_err(req, 501, "ota backend not installed");
+    }
+    agent_debug_ota_status_t st = {0};
+    be->status(&st);
 
     jb_raw(&j, "{\"ok\":true,\"running\":");
     jb_str(&j, run ? run->label : "?");
@@ -141,6 +150,10 @@ esp_err_t ag_ota_start_req(httpd_req_t *req)
     if (!g_ag.cfg.enable_ota) {
         return ag_err(req, 501, "ota disabled in cfg");
     }
+    const agent_debug_ota_backend_t *be = ota_backend();
+    if (!be || !be->start) {
+        return ag_err(req, 501, "ota backend not installed");
+    }
     if (g_ag.port.net_ready && !g_ag.port.net_ready()) {
         return ag_err(req, 409, "STA not online; cannot pull image");
     }
@@ -157,7 +170,7 @@ esp_err_t ag_ota_start_req(httpd_req_t *req)
         return ag_err(req, 400, "url and size required");
     }
 
-    esp_err_t e = ota_engine_start(url, (size_t)size, sha, ver);
+    esp_err_t e = be->start(url, (size_t)size, sha, ver);
     switch (e) {
     case ESP_OK:
         ag_events_push("ota", "start");
@@ -169,10 +182,12 @@ esp_err_t ag_ota_start_req(httpd_req_t *req)
         return ag_err(req, 400, "image larger than target slot");
     case ESP_ERR_NOT_FOUND:
         return ag_err(req, 404, "no OTA slot");
+    case ESP_ERR_NOT_SUPPORTED:
+        return ag_err(req, 501, "ota backend does not support start");
     case ESP_ERR_INVALID_STATE:
         return ag_err(req, 409, "ota busy or image pending verify");
     default:
-        return ag_err(req, 500, "ota_engine_start: %s", esp_err_to_name(e));
+        return ag_err(req, 500, "ota backend start: %s", esp_err_to_name(e));
     }
 }
 
@@ -181,7 +196,11 @@ esp_err_t ag_ota_abort_req(httpd_req_t *req)
     if (!ag_write_guard(req)) {
         return ESP_OK;
     }
-    esp_err_t e = ota_engine_abort();
+    const agent_debug_ota_backend_t *be = ota_backend();
+    if (!be || !be->abort) {
+        return ag_err(req, 501, "ota backend not installed");
+    }
+    esp_err_t e = be->abort();
     if (e != ESP_OK) {
         return ag_err(req, 409, "no ota in progress");
     }
@@ -199,7 +218,11 @@ esp_err_t ag_ota_switch_req(httpd_req_t *req)
     ag_q_str(req, "slot", slot, sizeof(slot));
     ag_q_str(req, "ver", ver, sizeof(ver));
 
-    esp_err_t e = ota_engine_switch(slot, ver);
+    const agent_debug_ota_backend_t *be = ota_backend();
+    if (!be || !be->switch_slot) {
+        return ag_err(req, 501, "ota backend not installed");
+    }
+    esp_err_t e = be->switch_slot(slot, ver);
     if (e != ESP_OK) {
         switch (e) {
         case ESP_ERR_NOT_FOUND:
@@ -233,7 +256,13 @@ esp_err_t ag_ota_switch_req(httpd_req_t *req)
 
 void ag_ota_init(void)
 {
-    ota_engine_init();
+    const agent_debug_ota_backend_t *be = ota_backend();
+    if (be && be->init) {
+        esp_err_t e = be->init();
+        if (e != ESP_OK) {
+            ESP_LOGW("agent_ota", "ota backend init failed: %s", esp_err_to_name(e));
+        }
+    }
 }
 
 void ag_ota_tick(void)
